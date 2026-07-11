@@ -1,84 +1,87 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaHeart, FaMapMarkerAlt, FaWeight } from 'react-icons/fa';
+import { FaHeart, FaMapMarkerAlt, FaWeight, FaUser } from 'react-icons/fa';
 
 const ListingCard = ({ listing, onFavoriteToggle, isFavorited }) => {
-  // Guard against undefined listing
-  if (!listing) {
-    return null;
-  }
+  if (!listing) return null;
 
   const primaryImage = listing.images?.find(img => img.is_primary) || listing.images?.[0];
 
   return (
-    <div className="card group">
+    <div className="card group overflow-hidden">
       <Link to={`/listings/${listing.id}`}>
-        <div className="relative h-48 bg-gray-200 overflow-hidden">
+        <div className="relative h-52 bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden">
           {primaryImage ? (
             <img 
               src={primaryImage.url} 
               alt={listing.title || 'Livestock'}
-              className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-gray-300">
-              <span className="text-4xl">🐄</span>
-            </div>
+            <div className="w-full h-full flex items-center justify-center text-6xl">🐄</div>
           )}
-          <div className="absolute top-2 right-2">
+          
+          <div className="absolute top-3 right-3">
             <button
               onClick={(e) => {
                 e.preventDefault();
-                if (onFavoriteToggle) {
-                  onFavoriteToggle(listing.id);
-                }
+                if (onFavoriteToggle) onFavoriteToggle(listing.id);
               }}
-              className="bg-white rounded-full p-2 shadow-md hover:shadow-lg transition"
+              className="bg-white/90 backdrop-blur-sm rounded-full p-2.5 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110"
             >
-              <FaHeart className={isFavorited ? 'text-red-500' : 'text-gray-400'} />
+              <FaHeart className={isFavorited ? 'text-red-500' : 'text-gray-400'} size={18} />
             </button>
           </div>
-          <div className="absolute bottom-2 left-2 bg-black bg-opacity-50 text-white px-3 py-1 rounded-full text-sm">
+          
+          <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-medium">
             {listing.livestock_type || 'Livestock'}
           </div>
+          
+          {listing.status && (
+            <div className={`absolute bottom-3 right-3 px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm ${
+              listing.status === 'available' ? 'bg-green-500/80 text-white' :
+              listing.status === 'sold' ? 'bg-red-500/80 text-white' :
+              'bg-yellow-500/80 text-white'
+            }`}>
+              {listing.status}
+            </div>
+          )}
         </div>
       </Link>
       
-      <div className="p-4">
+      <div className="p-5">
         <Link to={`/listings/${listing.id}`}>
-          <h3 className="font-semibold text-lg mb-1 hover:text-primary-600 transition line-clamp-1">
+          <h3 className="font-semibold text-lg mb-1 hover:text-emerald-600 transition-colors line-clamp-1">
             {listing.title || 'Untitled Listing'}
           </h3>
         </Link>
         
-        <p className="text-2xl font-bold text-primary-600 mb-2">
+        <p className="text-2xl font-bold text-emerald-600 mb-3">
           ${listing.price ? listing.price.toFixed(2) : '0.00'}
         </p>
         
-        {listing.location && (
-          <div className="flex items-center text-sm text-gray-600 mb-2">
-            <FaMapMarkerAlt className="mr-1" />
-            <span>{listing.location}</span>
-          </div>
-        )}
+        <div className="space-y-1.5 text-sm text-gray-600">
+          {listing.location && (
+            <div className="flex items-center">
+              <FaMapMarkerAlt className="mr-2 text-gray-400" size={14} />
+              <span>{listing.location}</span>
+            </div>
+          )}
+          {listing.weight && (
+            <div className="flex items-center">
+              <FaWeight className="mr-2 text-gray-400" size={14} />
+              <span>{listing.weight} kg</span>
+            </div>
+          )}
+        </div>
         
-        {listing.weight && (
-          <div className="flex items-center text-sm text-gray-600">
-            <FaWeight className="mr-1" />
-            <span>{listing.weight} kg</span>
+        <div className="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
+          <div className="flex items-center text-sm text-gray-500">
+            <FaUser className="mr-1.5 text-gray-400" size={12} />
+            <span>{listing.seller?.farm_name || listing.seller?.full_name || 'Seller'}</span>
           </div>
-        )}
-        
-        <div className="mt-3 flex justify-between items-center">
-          <span className="text-sm text-gray-500">
-            {listing.seller?.farm_name || listing.seller?.full_name || 'Seller'}
-          </span>
-          <span className={`text-xs px-2 py-1 rounded-full ${
-            listing.status === 'available' ? 'bg-green-100 text-green-800' :
-            listing.status === 'sold' ? 'bg-red-100 text-red-800' :
-            'bg-yellow-100 text-yellow-800'
-          }`}>
-            {listing.status || 'available'}
+          <span className="text-xs text-gray-400">
+            {listing.created_at ? new Date(listing.created_at).toLocaleDateString() : ''}
           </span>
         </div>
       </div>

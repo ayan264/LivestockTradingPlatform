@@ -2,7 +2,6 @@ import React from 'react';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 const Pagination = ({ currentPage, totalPages, onPageChange }) => {
-  // Don't render if there's only one page or no pages
   if (!totalPages || totalPages <= 1) {
     return null;
   }

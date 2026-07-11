@@ -26,7 +26,9 @@ export const AuthProvider = ({ children }) => {
       setUser(response.data);
     } catch (error) {
       console.error('Failed to fetch user:', error);
-      logout();
+      if (error.response?.status === 401) {
+        logout();
+      }
     } finally {
       setLoading(false);
     }
@@ -45,19 +47,10 @@ export const AuthProvider = ({ children }) => {
       toast.success('Login successful!');
       return { success: true, user };
     } catch (error) {
-      toast.error(error.response?.data?.error || 'Login failed');
-      return { success: false, error: error.response?.data?.error };
-    }
-  };
-
-  const register = async (userData) => {
-    try {
-      const response = await api.post('/auth/register', userData);
-      toast.success('Registration successful! Please login.');
-      return { success: true };
-    } catch (error) {
-      toast.error(error.response?.data?.error || 'Registration failed');
-      return { success: false, error: error.response?.data?.error };
+      console.error('Login error:', error.response?.data || error.message);
+      const errorMsg = error.response?.data?.error || 'Login failed. Please try again.';
+      toast.error(errorMsg);
+      return { success: false, error: errorMsg };
     }
   };
 
@@ -73,7 +66,6 @@ export const AuthProvider = ({ children }) => {
     user,
     loading,
     login,
-    register,
     logout,
     isAuthenticated: !!user,
     isAdmin: user?.role === 'admin',
