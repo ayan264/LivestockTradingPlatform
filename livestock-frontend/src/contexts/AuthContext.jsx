@@ -54,6 +54,21 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const register = async (userData) => {
+    try {
+      console.log('Registering user:', userData);
+      const response = await api.post('/auth/register', userData);
+      console.log('Registration response:', response.data);
+      toast.success('Registration successful! Please login.');
+      return { success: true, data: response.data };
+    } catch (error) {
+      console.error('Registration error:', error.response?.data || error.message);
+      const errorMsg = error.response?.data?.error || 'Registration failed. Please try again.';
+      toast.error(errorMsg);
+      return { success: false, error: errorMsg };
+    }
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     setToken(null);
@@ -66,6 +81,7 @@ export const AuthProvider = ({ children }) => {
     user,
     loading,
     login,
+    register,
     logout,
     isAuthenticated: !!user,
     isAdmin: user?.role === 'admin',
