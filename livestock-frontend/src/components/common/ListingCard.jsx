@@ -8,7 +8,7 @@ const ListingCard = ({ listing, onFavoriteToggle, isFavorited }) => {
   const primaryImage = listing.images?.find(img => img.is_primary) || listing.images?.[0];
 
   return (
-    <div className="card group overflow-hidden">
+    <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden group">
       <Link to={`/listings/${listing.id}`}>
         <div className="relative h-52 bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden">
           {primaryImage ? (
@@ -18,7 +18,9 @@ const ListingCard = ({ listing, onFavoriteToggle, isFavorited }) => {
               className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center text-6xl">🐄</div>
+            <div className="w-full h-full flex items-center justify-center text-6xl">
+              🐄
+            </div>
           )}
           
           <div className="absolute top-3 right-3">
@@ -57,7 +59,7 @@ const ListingCard = ({ listing, onFavoriteToggle, isFavorited }) => {
         </Link>
         
         <p className="text-2xl font-bold text-emerald-600 mb-3">
-          ${listing.price ? listing.price.toFixed(2) : '0.00'}
+          KES {listing.price ? Number(listing.price).toLocaleString() : '0'}
         </p>
         
         <div className="space-y-1.5 text-sm text-gray-600">

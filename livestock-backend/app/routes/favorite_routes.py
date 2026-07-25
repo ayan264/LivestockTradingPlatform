@@ -4,7 +4,7 @@ from app.models import db, Favorite, Listing
 
 favorite_bp = Blueprint('favorites', __name__, url_prefix='/api/favorites')
 
-@favorite_bp.route('/', methods=['POST'])
+@favorite_bp.route('', methods=['POST'])
 @jwt_required()
 def toggle_favorite():
     data = request.get_json()
@@ -40,13 +40,22 @@ def toggle_favorite():
             'favorited': True
         }), 201
 
-@favorite_bp.route('/', methods=['GET'])
+@favorite_bp.route('', methods=['GET'])
 @jwt_required()
 def get_favorites():
     current_user_id = int(get_jwt_identity())
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 12, type=int)
     
-    favorites = Favorite.query.filter_by(user_id=current_user_id).order_by(Favorite.created_at.desc()).all()
+    query = Favorite.query.filter_by(user_id=current_user_id)
+    paginated_favorites = query.order_by(Favorite.created_at.desc()).paginate(
+        page=page, per_page=per_page, error_out=False
+    )
     
     return jsonify({
-        'favorites': [fav.to_dict() for fav in favorites]
+        'favorites': [fav.to_dict() for fav in paginated_favorites.items],
+        'total': paginated_favorites.total,
+        'page': page,
+        'per_page': per_page,
+        'pages': paginated_favorites.pages
     }), 200
